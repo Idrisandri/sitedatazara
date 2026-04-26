@@ -1,4 +1,10 @@
 import { useState, useEffect, useRef } from "react";
+import {
+  Bot, Zap, BarChart2, Globe,
+  Search, Paintbrush, Rocket, Settings2,
+  Mail, Phone, MapPin,
+  Sparkles, Play, Pause,
+} from "lucide-react";
 
 // ─── Animated blob background ───────────────────────────────────────────────
 const BlobBg = () => (
@@ -150,11 +156,11 @@ const Step = ({ icon, label }) => {
 const AboutVideo = () => {
   const videoRef = useRef(null);
   const [playing, setPlaying] = useState(false);
-  const hasSource = false; // Set to true and provide src when you have a video
+  const [hovered, setHovered] = useState(false);
 
   const toggleVideo = () => {
     const v = videoRef.current;
-    if (!v || !hasSource) return;
+    if (!v) return;
     if (v.paused) { v.play(); setPlaying(true); }
     else { v.pause(); setPlaying(false); }
   };
@@ -162,63 +168,76 @@ const AboutVideo = () => {
   return (
     <div className="relative">
       <div
-        className="relative rounded-3xl overflow-hidden w-full"
-        style={{ aspectRatio: "16/10", background: "#0f172a", boxShadow: "0 24px 64px rgba(79,70,229,.22)" }}
+        className="relative rounded-3xl overflow-hidden w-full cursor-pointer"
+        style={{ aspectRatio: "1/1", background: "#0f172a", boxShadow: "0 24px 64px rgba(79,70,229,.28)" }}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        onClick={toggleVideo}
       >
-        {hasSource && (
-          <video
-            ref={videoRef}
-            src=""
-            poster=""
-            loop
-            playsInline
-            preload="metadata"
-            className="w-full h-full object-cover"
-          />
-        )}
+        {/* Actual video */}
+        <video
+          ref={videoRef}
+          src="/Avatar_IV_Video.mp4"
+          loop
+          playsInline
+          preload="metadata"
+          className="w-full h-full object-cover"
+          style={{ display: "block", objectPosition: "top" }}
+        />
 
-        {/* Placeholder when no video */}
-        {!hasSource && (
-          <div
-            className="absolute inset-0 flex items-center justify-center rounded-3xl"
-            style={{ background: "linear-gradient(135deg, #4f46e5, #06b6d4)" }}
-          >
-            <div className="text-center text-white">
-              <div className="w-[72px] h-[72px] mx-auto mb-4 rounded-full bg-white/15 flex items-center justify-center cursor-pointer hover:bg-white/25 transition-all hover:scale-105">
-                <svg width="32" height="32" viewBox="0 0 48 48" fill="none">
-                  <polygon points="16,12 40,24 16,36" fill="white" />
-                </svg>
-              </div>
-              <p className="font-bold text-base mb-1" style={{ fontFamily: "'Syne', sans-serif" }}>Votre vidéo ici</p>
-              <span className="text-xs opacity-70">Ajoutez votre vidéo de présentation</span>
-            </div>
-          </div>
-        )}
+        {/* Dark gradient overlay for depth */}
+        <div
+          className="absolute inset-0 transition-opacity duration-300"
+          style={{
+            background: "linear-gradient(to top, rgba(15,23,42,.7) 0%, rgba(15,23,42,.15) 50%, transparent 100%)",
+            opacity: playing && !hovered ? 0.4 : 1,
+          }}
+        />
 
-        {/* Play/Pause button */}
+        {/* Center play/pause button */}
         <button
-          onClick={toggleVideo}
-          className="absolute bottom-4 left-4 w-11 h-11 rounded-full flex items-center justify-center cursor-pointer transition-all hover:scale-105 z-10"
-          style={{ background: "rgba(255,255,255,.18)", backdropFilter: "blur(8px)", border: "1.5px solid rgba(255,255,255,.3)" }}
+          onClick={e => { e.stopPropagation(); toggleVideo(); }}
+          className="absolute inset-0 flex items-center justify-center z-10 bg-transparent border-0 transition-all duration-300"
           aria-label={playing ? "Pause" : "Play"}
+          style={{ opacity: playing && !hovered ? 0 : 1 }}
         >
-          {playing ? (
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="white">
-              <rect x="5" y="3" width="4" height="18" /><rect x="15" y="3" width="4" height="18" />
-            </svg>
-          ) : (
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="white">
-              <polygon points="5,3 19,12 5,21" />
-            </svg>
-          )}
+          <div
+            className="w-[72px] h-[72px] rounded-full flex items-center justify-center transition-all duration-300"
+            style={{
+              background: "rgba(255,255,255,.18)",
+              backdropFilter: "blur(10px)",
+              border: "2px solid rgba(255,255,255,.4)",
+              boxShadow: "0 8px 32px rgba(0,0,0,.25)",
+              transform: hovered ? "scale(1.1)" : "scale(1)",
+            }}
+          >
+            {playing ? (
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="white">
+                <rect x="5" y="3" width="4" height="18" rx="1" /><rect x="15" y="3" width="4" height="18" rx="1" />
+              </svg>
+            ) : (
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="white" style={{ marginLeft: 4 }}>
+                <polygon points="5,3 21,12 5,21" />
+              </svg>
+            )}
+          </div>
         </button>
+
+        {/* Bottom left: small play/pause pill */}
+        <div
+          className="absolute bottom-4 left-4 flex items-center gap-2 px-3 py-1.5 rounded-full z-20 text-xs font-semibold text-white"
+          style={{ background: "rgba(255,255,255,.15)", backdropFilter: "blur(8px)", border: "1px solid rgba(255,255,255,.25)" }}
+        >
+          {playing ? <Pause size={11} /> : <Play size={11} />}
+          <span>{playing ? "En lecture" : "Aperçu"}</span>
+        </div>
 
         {/* Badge */}
         <div
-          className="absolute bottom-4 right-4 bg-white rounded-2xl px-4 py-2.5 flex items-center gap-2 text-sm font-semibold z-10"
-          style={{ boxShadow: "0 8px 24px rgba(0,0,0,.15)", color: "#0f172a" }}
+          className="absolute bottom-4 right-4 bg-white rounded-2xl px-4 py-2.5 flex items-center gap-2 text-sm font-semibold z-20"
+          style={{ boxShadow: "0 8px 24px rgba(0,0,0,.18)", color: "#0f172a" }}
         >
-          <span>✨</span> Innovation IA
+          <Sparkles size={15} color="#4f46e5" /> Innovation IA
         </div>
       </div>
     </div>
@@ -318,10 +337,10 @@ export default function DataZara() {
   };
 
   const services = [
-    { icon: "🤖", title: "Intelligence Artificielle", desc: "Des solutions IA sur mesure pour automatiser vos processus, personnaliser l'expérience client et générer de la valeur à partir de vos données." },
-    { icon: "⚙️", title: "Automatisation", desc: "Experts en IA, analyse et automatisation avancée pour transformer vos flux de travail et maximiser votre efficacité opérationnelle." },
-    { icon: "📊", title: "Data & Analytics", desc: "DATA ZARA combine expertise, innovation et smart data pour vous offrir des solutions analytiques puissantes et des insights actionnables." },
-    { icon: "🌐", title: "Développement Digital", desc: "De la conception au déploiement, nous créons des applications web et mobiles robustes, scalables et orientées performance." },
+    { icon: <Bot size={28} color="white" />, title: "Intelligence Artificielle", desc: "Des solutions IA sur mesure pour automatiser vos processus, personnaliser l'expérience client et générer de la valeur à partir de vos données." },
+    { icon: <Zap size={28} color="white" />, title: "Automatisation", desc: "Experts en IA, analyse et automatisation avancée pour transformer vos flux de travail et maximiser votre efficacité opérationnelle." },
+    { icon: <BarChart2 size={28} color="white" />, title: "Data & Analytics", desc: "DATA ZARA combine expertise, innovation et smart data pour vous offrir des solutions analytiques puissantes et des insights actionnables." },
+    { icon: <Globe size={28} color="white" />, title: "Développement Digital", desc: "De la conception au déploiement, nous créons des applications web et mobiles robustes, scalables et orientées performance." },
   ];
 
   return (
@@ -528,7 +547,7 @@ export default function DataZara() {
           </h2>
           <div className="flex items-center justify-center flex-wrap">
             {[
-              ["🔍","Analyse"],["🎨","Conception"],["🚀","Déploiement"],["⚡","Optimisation"]
+              [<Search size={28} color="white" />,"Analyse"],[<Paintbrush size={28} color="white" />,"Conception"],[<Rocket size={28} color="white" />,"Déploiement"],[<Settings2 size={28} color="white" />,"Optimisation"]
             ].map(([icon, label], i, arr) => (
               <div key={label} className="flex items-center">
                 <Step icon={icon} label={label} />
@@ -585,9 +604,9 @@ export default function DataZara() {
                 Vous avez un projet en tête ? Notre équipe est disponible pour étudier votre besoin et vous proposer une solution adaptée.
               </p>
               {[
-                ["📧","contact@datazara.com"],
-                ["📞","+057 623 57 58"],
-                ["📍","Adresse Claim Street, Ghik As Zara"],
+                [<Mail size={16} color="white" />,"contact@datazara.com"],
+                [<Phone size={16} color="white" />,"+057 623 57 58"],
+                [<MapPin size={16} color="white" />,"Adresse Claim Street, Ghik As Zara"],
               ].map(([icon, text]) => (
                 <div key={text} className="flex items-center gap-3 mb-3">
                   <div
@@ -643,9 +662,9 @@ export default function DataZara() {
             <div>
               <h5 className="font-bold text-sm text-white mb-4 uppercase tracking-widest" style={{ fontFamily: "'Syne', sans-serif" }}>Contact</h5>
               <div className="space-y-2 text-[.85rem]" style={{ color: "rgba(255,255,255,.65)" }}>
-                <p>📧 contact@datazara.com</p>
-                <p>📞 +057 623 57 58</p>
-                <p>📍 Adresse Claim Street,<br />Ghik As Zara</p>
+                <p className="flex items-center gap-2"><Mail size={13} /> contact@datazara.com</p>
+                <p className="flex items-center gap-2"><Phone size={13} /> +057 623 57 58</p>
+                <p className="flex items-center gap-2"><MapPin size={13} /> Adresse Claim Street, Ghik As Zara</p>
               </div>
             </div>
           </div>
@@ -661,14 +680,14 @@ export default function DataZara() {
               ))}
             </div>
             <div className="flex gap-3">
-              {[["📸","Instagram"],["💼","LinkedIn"],["🐦","Twitter"],["💻","GitHub"]].map(([ico, title]) => (
+              {[["Instagram"],["LinkedIn"],["Twitter"],["GitHub"]].map(([title]) => (
                 <button
                   key={title}
                   title={title}
-                  className="w-[34px] h-[34px] rounded-lg flex items-center justify-center text-sm transition-all hover:scale-105"
+                  className="w-[34px] h-[34px] rounded-lg flex items-center justify-center text-xs font-bold transition-all hover:scale-105"
                   style={{ background: "rgba(255,255,255,.08)", color: "rgba(255,255,255,.55)" }}
                 >
-                  {ico}
+                  {title.slice(0, 2)}
                 </button>
               ))}
             </div>
